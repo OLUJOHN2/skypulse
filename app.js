@@ -436,7 +436,7 @@ async function toggleSearchInput(forceOpen) {
   }
 }
 
-function handleSearch(event) {
+async function handleSearch(event) {
   event.preventDefault();
   const query = el.input.value.trim();
 
