@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyPulse — Weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Ambient animated sky layer — the signature visual, reacts to live weather -->
+    <div class="sky" id="sky" aria-hidden="true">
+      <div class="sky__sun"></div>
+      <div class="sky__moon"></div>
+      <div class="sky__stars"></div>
+      <div class="sky__clouds"></div>
+      <div class="sky__rain"></div>
+      <div class="sky__snow"></div>
+    </div>
+
+    <div class="app">
+      <header class="topbar">
+        <h1 class="brand">SkyPulse</h1>
+
+        <form class="search" id="search-form">
+          <label for="city-input" class="visually-hidden"
+            >Search for a city</label
+          >
+          <button
+            type="button"
+            id="search-toggle"
+            class="btn btn--primary search__toggle"
+            aria-label="Open search"
+            aria-expanded="false"
+          >
+            <span class="icon">🔍</span>
+          </button>
+          <input
+            type="text"
+            id="city-input"
+            class="search__input"
+            placeholder="Search for a city..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn--primary search__submit">
+            Search
+          </button>
+          <button
+            type="button"
+            id="locate-btn"
+            class="btn btn--ghost search__locate"
+            aria-label="Use my location"
+          >
+            <span class="icon">📍</span>
+          </button>
+        </form>
+
+        <div class="topbar__controls">
+          <button
+            type="button"
+            id="unit-toggle"
+            class="btn btn--pill"
+            aria-label="Toggle temperature unit"
+          >
+            <span id="unit-c" class="unit unit--active">°C</span>
+            <span class="unit-divider">/</span>
+            <span id="unit-f" class="unit">°F</span>
+          </button>
+        </div>
+
+        <section
+          class="recents"
+          aria-label="Recent searches"
+          id="recents-section"
+          hidden
+        >
+          <ul class="recents__list" id="recents-list"></ul>
+          <button type="button" id="clear-recents" class="link-btn">
+            Clear history
+          </button>
+        </section>
+      </header>
+
+      <main class="main">
+        <div class="status status--loading" id="loading-state" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Fetching weather...</p>
+        </div>
+
+        <div class="status status--error" id="error-state" hidden role="alert">
+          <p id="error-message">Something went wrong.</p>
+        </div>
+
+        <section
+          class="card card--hero"
+          id="current-weather"
+          hidden
+          aria-label="Current weather"
+        >
+          <div class="hero__location">
+            <h2 id="city-name">—</h2>
+            <p id="country-name" class="muted"></p>
+            <p class="hero__datetime">
+              <span id="current-date"></span> · <span id="current-time"></span>
+            </p>
+          </div>
+
+          <div class="hero__primary">
+            <img
+              id="current-icon"
+              class="hero__icon"
+              src=""
+              alt=""
+              width="88"
+              height="88"
+            />
+            <div class="hero__temp-wrap">
+              <span id="current-temp" class="hero__temp">—°</span>
+              <p id="current-desc" class="hero__desc"></p>
+              <p class="muted">Feels like <span id="feels-like">—°</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="card"
+          id="details-section"
+          hidden
+          aria-label="Weather details"
+        >
+          <h3 class="card__title">Details</h3>
+          <ul class="details-grid">
+            <li class="detail">
+              <span class="detail__label">Humidity</span>
+              <span class="detail__value" id="detail-humidity">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Wind Speed</span>
+              <span class="detail__value" id="detail-wind">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Wind Direction</span>
+              <span class="detail__value" id="detail-wind-dir">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Pressure</span>
+              <span class="detail__value" id="detail-pressure">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Visibility</span>
+              <span class="detail__value" id="detail-visibility">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Cloud Cover</span>
+              <span class="detail__value" id="detail-clouds">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">UV Index</span>
+              <span class="detail__value" id="detail-uv">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Sunrise</span>
+              <span class="detail__value" id="detail-sunrise">—</span>
+            </li>
+            <li class="detail">
+              <span class="detail__label">Sunset</span>
+              <span class="detail__value" id="detail-sunset">—</span>
+            </li>
+          </ul>
+        </section>
+
+        <section
+          class="card"
+          id="hourly-section"
+          hidden
+          aria-label="Hourly forecast"
+        >
+          <h3 class="card__title">Hourly Forecast</h3>
+          <ul class="hourly-scroll" id="hourly-list"></ul>
+        </section>
+
+        <section
+          class="card"
+          id="forecast-section"
+          hidden
+          aria-label="5-day forecast"
+        >
+          <h3 class="card__title">5-Day Forecast</h3>
+          <ul class="forecast-grid" id="forecast-list"></ul>
+        </section>
+
+        <section
+          class="empty-state"
+          id="empty-state"
+          aria-label="No search yet"
+        >
+          <p>Search a city or use your location to see the forecast.</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>50 Days Coding Challenge · SkyPulse Weather</p>
+      </footer>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
